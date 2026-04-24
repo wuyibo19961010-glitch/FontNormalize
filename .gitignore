@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# OS
+.DS_Store
+*.DS_Store.png
+
+# Logs & temp
+*.log
+nohup.out
+
+# CodeFlicker
+.codeflicker/
+
+# Archives
+*.zip
+*.rar
+
+# LaunchAgent plist (local config)
+com.fontworkflow.normalizeserver.plist

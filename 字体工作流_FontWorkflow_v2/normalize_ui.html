@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>字体图片统一粗细 / 大小</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; background: #f0f0f5; color: #1d1d1f; min-height: 100vh; }
+
+.header { background: #fff; border-bottom: 1px solid #e5e5e7; padding: 14px 28px; display: flex; align-items: center; gap: 12px; }
+.header h1 { font-size: 18px; font-weight: 600; }
+.header p { font-size: 12px; color: #6e6e73; margin-top: 2px; }
+.header-dl { margin-left: auto; }
+.header-dl .btn { width: auto; padding: 8px 18px; font-size: 13px; border-radius: 9px; }
+
+.layout { display: flex; height: calc(100vh - 57px); }
+
+/* ── 左侧 ── */
+.sidebar { width: 296px; flex-shrink: 0; background: #fff; border-right: 1px solid #e5e5ea; overflow-y: auto; }
+.sec { padding: 16px 16px 12px; border-bottom: 1px solid #f2f2f7; }
+.sec h3 { font-size: 11px; font-weight: 600; color: #8e8e93; text-transform: uppercase; letter-spacing: .6px; margin-bottom: 10px; }
+
+/* 上传区 */
+.dz { border: 2px dashed #c7c7cc; border-radius: 10px; padding: 20px 12px; text-align: center; cursor: pointer; transition: all .2s; }
+.dz:hover, .dz.over { border-color: #0071e3; background: #f0f6ff; }
+.dz .dz-icon { font-size: 28px; margin-bottom: 6px; }
+.dz p { font-size: 13px; color: #3a3a3c; margin-bottom: 3px; }
+.dz small { font-size: 11px; color: #8e8e93; }
+#file-input { display: none; }
+.badge { display: inline-flex; align-items: center; gap: 5px; background: #e5f3ff; color: #0071e3; border-radius: 6px; padding: 4px 10px; font-size: 12px; margin-top: 8px; }
+
+/* 参数 */
+.pr { margin-bottom: 11px; }
+.pr-label { font-size: 12px; color: #6e6e73; display: flex; justify-content: space-between; margin-bottom: 3px; }
+.pr-label strong { font-size: 13px; color: #1d1d1f; font-weight: 600; }
+.pr input[type=range] { width: 100%; accent-color: #0071e3; cursor: pointer; }
+.pr input[type=number] { width: 100%; padding: 6px 10px; border: 1px solid #d2d2d7; border-radius: 7px; font-size: 14px; margin-top: 5px; outline: none; }
+.pr input[type=number]:focus { border-color: #0071e3; }
+
+/* 按钮 */
+.btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 10px; border-radius: 9px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; transition: background .15s; }
+.btn + .btn { margin-top: 6px; }
+.btn-blue  { background: #0071e3; color: #fff; }
+.btn-blue:hover:not(:disabled)  { background: #006fdb; }
+.btn-gray  { background: #f0f0f5; color: #1d1d1f; }
+.btn-gray:hover:not(:disabled)  { background: #e5e5ea; }
+.btn-green { background: #34c759; color: #fff; }
+.btn-green:hover:not(:disabled) { background: #2fb350; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+
+.tip { font-size: 12px; padding: 7px 10px; border-radius: 7px; margin-top: 7px; }
+.tip.i { background: #e5f3ff; color: #005db2; }
+.tip.e { background: #fff0f0; color: #cc0000; }
+.tip.s { background: #edfff4; color: #1a7a35; }
+
+.prog-wrap { margin-top: 8px; }
+.prog-bar { height: 5px; background: #e5e5ea; border-radius: 3px; overflow: hidden; }
+.prog-fill { height: 100%; background: #0071e3; width: 0; transition: width .3s; }
+.prog-txt { font-size: 11px; color: #8e8e93; text-align: center; margin-top: 4px; }
+
+/* ── 右侧主区 ── */
+.main { flex: 1; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+
+/* 全区拖放遮罩 */
+.main-overlay { position: absolute; inset: 0; background: rgba(0,113,227,.12); border: 3px dashed #0071e3; border-radius: 12px; margin: 10px; display: none; z-index: 10; pointer-events: none; align-items: center; justify-content: center; flex-direction: column; }
+.main-overlay.show { display: flex; }
+.main-overlay .ov-icon { font-size: 52px; margin-bottom: 12px; }
+.main-overlay p { font-size: 17px; font-weight: 600; color: #0071e3; }
+
+.tab-bar { display: flex; align-items: center; border-bottom: 1px solid #e5e5ea; background: #fff; padding: 0 20px; gap: 6px; }
+.tab-toolbar { margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+.tab-toolbar input { height: 28px; padding: 0 10px; border: 1px solid #d2d2d7; border-radius: 7px; font-size: 12px; outline: none; width: 160px; }
+.tab-toolbar input:focus { border-color: #0071e3; }
+.tab-toolbar select { height: 28px; padding: 0 8px; border: 1px solid #d2d2d7; border-radius: 7px; font-size: 12px; outline: none; background: #fff; cursor: pointer; }
+.tab { padding: 12px 18px; font-size: 13px; cursor: pointer; color: #6e6e73; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tab.on { color: #0071e3; border-bottom-color: #0071e3; font-weight: 500; }
+
+.grid-area { flex: 1; overflow-y: auto; padding: 14px 18px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+
+/* ── 分组 ── */
+.group-wrap { margin-bottom: 16px; background: #fff; border-radius: 10px; border: 1px solid #e5e5ea; overflow: hidden; }
+.group-hd { padding: 10px 16px; background: #f9f9fb; border-bottom: 1px solid #e5e5ea; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; }
+.group-hd:hover { background: #f0f0f5; }
+.group-hd.collapsed { border-bottom: none; }
+.group-bd { padding: 14px; }
+.group-hd.collapsed + .group-bd { display: none; }
+
+.search-highlight { outline: 2px solid #0071e3; outline-offset: 2px; border-radius: 10px; }
+
+/* 原图卡片 */
+.cell { background: #fff; border-radius: 10px; padding: 10px 8px 8px; text-align: center; }
+.cell img { width: 130px; height: 130px; object-fit: contain; image-rendering: pixelated; display: block; margin: 0 auto; border: 1px solid #f0f0f5; border-radius: 6px; }
+.cell .fn { font-size: 11px; color: #6e6e73; margin-top: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 处理后卡片 — flex 网格布局，零逆挡 */
+.acell {
+  background: #fff;
+  border-radius: 10px;
+  padding: 6px;
+  text-align: center;
+  cursor: pointer;
+}
+/* 卡片内部 flex 列布局 */
+.acell-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+/* 中间行：左按鈕 + 中间列 + 右按鈕 */
+.acell-mid {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+}
+/* 中间列：图片 + 文件名 */
+.acell-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+/* 横向按鈕（放大 / 缩小） */
+.adj-h {
+  height: 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 9px;
+  font-weight: 700;
+  color: inherit;
+  opacity: 0;
+  transition: opacity .15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* 竖向按鈕（变细 / 变粗）— 拉满中间行 */
+.adj-v {
+  width: 24px;
+  flex-shrink: 0;
+  align-self: stretch;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 9px;
+  font-weight: 700;
+  color: inherit;
+  opacity: 0;
+  transition: opacity .15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: vertical-rl;
+}
+.acell:hover .adj-h,
+.acell:hover .adj-v { opacity: 1; }
+.adj-up    { background: rgba(52,199,89,.25);   color: #1a7a35; }
+.adj-down  { background: rgba(255,59,48,.18);   color: #b00; }
+.adj-left  { background: rgba(255,159,10,.22);  color: #7a4800; }
+.adj-right { background: rgba(0,113,227,.18);   color: #004db2; }
+.adj-up:hover    { background: rgba(52,199,89,.45); }
+.adj-down:hover  { background: rgba(255,59,48,.35); }
+.adj-left:hover  { background: rgba(255,159,10,.40); }
+.adj-right:hover { background: rgba(0,113,227,.35); }
+/* 图片 */
+.acell img {
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  display: block;
+  border: 1px solid #f0f0f5;
+  border-radius: 5px;
+}
+/* 文件名 */
+.acell .info-row {
+  font-size: 11px;
+  color: #6e6e73;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 2px;
+}
+.acell .info-row .badge-txt { color: #aaa; font-size: 10px; margin-left: 3px; }
+
+/* 对比卡片 */
+.compare-cell { background: #fff; border-radius: 10px; padding: 10px 8px 8px; text-align: center; }
+.compare-cell .imgs { display: flex; gap: 6px; justify-content: center; }
+.compare-cell .imgs img { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; border: 1px solid #f0f0f5; border-radius: 5px; }
+.compare-cell .lbs { display: flex; gap: 6px; justify-content: center; margin-top: 3px; }
+.compare-cell .lbs span { width: 56px; font-size: 9px; color: #8e8e93; }
+.compare-cell .fn { font-size: 11px; color: #6e6e73; margin-top: 4px; }
+
+.empty { text-align: center; padding: 80px 20px; color: #c7c7cc; }
+.empty .ei { font-size: 54px; margin-bottom: 14px; }
+.empty p { font-size: 14px; }
+.empty small { font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <span style="font-size:24px">🖋️</span>
+  <div>
+    <h1>字体图片统一粗细 / 大小</h1>
+    <p>支持 PNG / 文件夹 / ZIP · 处理后可单字微调 · 参数变化自动刷新</p>
+  </div>
+  <div class="header-dl">
+    <button class="btn btn-green" id="btn-dl" disabled>📦 下载全部 (ZIP)</button>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- ── 左侧控制 ── -->
+  <div class="sidebar">
+    <div class="sec">
+      <h3>① 上传图片</h3>
+      <div class="dz" id="dz">
+        <div class="dz-icon">📂</div>
+        <p>拖入 PNG / 文件夹 / ZIP</p>
+        <small>或点击选择文件</small>
+      </div>
+      <input type="file" id="file-input" multiple accept=".png,.jpg,.jpeg,.zip">
+      <div id="badge" class="badge" style="display:none">📁 <span id="fc">0</span> 张图已就绪</div>
+    </div>
+
+    <div class="sec">
+      <h3>② 全局目标参数</h3>
+      <div class="pr">
+        <div class="pr-label">
+          <label><input type="checkbox" id="chk-t"> 统一粗细</label>
+          <strong id="lv-t">12.68</strong> px
+        </div>
+        <input type="range" id="sl-t" min="6" max="25" step="0.1" value="12.68">
+        <input type="number" id="n-t" value="12.68" step="0.1" min="6" max="25">
+      </div>
+      <div class="pr">
+        <div class="pr-label">
+          <label><input type="checkbox" id="chk-m" checked> 统一大小</label>
+          <strong id="lv-m">279</strong> px
+        </div>
+        <input type="range" id="sl-m" min="100" max="460" step="1" value="279">
+        <input type="number" id="n-m" value="279" step="1" min="100" max="460">
+      </div>
+      <!-- 墨水量隐藏，仍参与计算 -->
+      <input type="hidden" id="n-i" value="26500">
+      <div class="pr">
+        <div class="pr-label">全局位置偏移</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px">
+          <div><div style="font-size:11px;color:#6e6e73;margin-bottom:2px">左右 (px)</div><input type="number" id="n-ox" value="0" step="1" min="-200" max="200"></div>
+          <div><div style="font-size:11px;color:#6e6e73;margin-bottom:2px">上下 (px)</div><input type="number" id="n-oy" value="0" step="1" min="-200" max="200"></div>
+        </div>
+      </div>
+      <button class="btn btn-gray" id="btn-analyze" disabled>🔍 自动分析均值填入</button>
+      <div id="tip-a"></div>
+    </div>
+
+    <div class="sec">
+      <h3>③ 处理</h3>
+      <button class="btn btn-gray" id="btn-preview" disabled>🔍 预览 9 张小样</button>
+      <button class="btn btn-blue" id="btn-proc" disabled style="margin-top:6px">⚡ 全量处理（确认效果后）</button>
+      <div id="tip-p"></div>
+      <div class="prog-wrap" id="pw" style="display:none">
+        <div class="prog-bar"><div class="prog-fill" id="pf"></div></div>
+        <div class="prog-txt" id="pt">处理中...</div>
+      </div>
+      <button class="btn btn-gray" id="btn-reset" style="display:none;margin-top:6px">🔄 重新上传</button>
+    </div>
+  </div>
+
+  <!-- ── 右侧主区 ── -->
+  <div class="main" id="main-area">
+    <!-- 拖放遮罩 -->
+    <div class="main-overlay" id="main-overlay">
+      <div class="ov-icon">📂</div>
+      <p>松开以添加图片</p>
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab on" data-t="before">原图</div>
+      <div class="tab" data-t="after">处理后</div>
+      <div class="tab" data-t="compare">对比</div>
+      <div class="tab-toolbar">
+        <input type="text" id="search-box" placeholder="🔍 搜索文件名..." autocomplete="off">
+        <select id="sort-sel">
+          <option value="default">默认顺序</option>
+          <option value="simple">简单→复杂</option>
+          <option value="complex">复杂→简单</option>
+          <option value="name">文件名 A-Z</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-area" id="grid-area">
+      <div class="empty" id="empty">
+        <div class="ei">🖼️</div>
+        <p>拖入图片即可开始</p>
+        <small>支持直接拖到这里</small>
+      </div>
+      <div id="g-before" style="display:none"></div>
+      <div id="g-after"  style="display:none"></div>
+      <div id="g-cmp"    style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = `${location.protocol}//${location.hostname}:8766`;
+
+// ── 全局状态 ──
+let pngFiles  = {};   // {name: File}
+let beforeURLs= {};   // {name: objectURL}
+let afterB64  = {};   // {name: base64}  — 服务端返回的原始结果
+let afterURLs = {};   // {name: objectURL} — 当前展示（含单字调整后）
+let adjDelta  = {};   // {name: {dt, ds}}  — 单字微调偏移量
+let hasResult = false;
+let debTimer  = null;
+let reqSeq    = 0;    // 请求序号，防止旧请求覆盖新结果
+
+// ── 工具 ──
+function tip(id, cls, msg) {
+  const el = document.getElementById(id);
+  el.innerHTML = msg ? `<div class="tip ${cls}">${msg}</div>` : '';
+}
+function shortName(n) { return n.replace(/\.(png|jpg|jpeg)$/i, ''); }
+
+// ── Tab ──
+let curTab = 'before';
+document.querySelectorAll('.tab[data-t]').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.t)));
+function switchTab(name) {
+  curTab = name;
+  document.querySelectorAll('.tab[data-t]').forEach(t => t.classList.toggle('on', t.dataset.t === name));
+  ['before','after','compare'].forEach(k => {
+    const ids = {before:'g-before',after:'g-after',compare:'g-cmp'};
+    document.getElementById(ids[k]).style.display = k === name ? 'block' : 'none';
+  });
+  applySearch();
+}
+
+// ── 搜索 & 排序 ──
+let curSort = 'default';
+let curSearch = '';
+
+document.getElementById('search-box').addEventListener('input', e => {
+  curSearch = e.target.value.trim().toLowerCase();
+  applySearch();
+});
+document.getElementById('sort-sel').addEventListener('change', e => {
+  curSort = e.target.value;
+  renderAll();
+});
+
+function applySearch() {
+  const q = curSearch;
+  const area = document.getElementById('grid-area');
+
+  // 清除之前的高亮
+  area.querySelectorAll('.search-highlight').forEach(el => el.classList.remove('search-highlight'));
+
+  if (!q) return;
+
+  // 找到所有匹配的卡片，高亮并展开所属分组
+  let first = null;
+  area.querySelectorAll('.cell, .acell, .compare-cell').forEach(el => {
+    const name = (el.dataset.name || el.querySelector('[title]')?.title || '').toLowerCase();
+    if (name.includes(q)) {
+      el.classList.add('search-highlight');
+      // 确保所在分组展开
+      const hd = el.closest('.group-wrap')?.querySelector('.group-hd');
+      if (hd && hd.classList.contains('collapsed')) {
+        hd.classList.remove('collapsed');
+        hd.closest('.group-wrap').querySelector('.toggle-icon').textContent = '▼';
+      }
+      if (!first) first = el;
+    }
+  });
+
+  // 滚动到第一个匹配项
+  if (first) first.scrollIntoView({behavior: 'smooth', block: 'center'});
+}
+
+// 按复杂度排序：pngFiles[name].size 作为笔画复杂度近似
+function getSortedNames(names) {
+  if (curSort === 'default') return names;
+  const sorted = [...names].sort((a, b) => {
+    const sizeA = pngFiles[a]?.size ?? 0;
+    const sizeB = pngFiles[b]?.size ?? 0;
+    return curSort === 'simple' ? sizeA - sizeB : sizeB - sizeA;
+  });
+  return sorted;
+}
+
+function renderAll() {
+  renderBefore();
+  if (hasResult) { renderAfter(); renderCompare(); }
+  applySearch();
+}
+
+// ── 分组辅助 ──
+function createGroupWrap(title, count) {
+  const wrap = document.createElement('div');
+  wrap.className = 'group-wrap';
+  wrap.innerHTML = `
+    <div class="group-hd">
+      <span>${title} <span style="color:#8e8e93;font-size:12px;font-weight:normal;margin-left:8px">共 ${count} 张</span></span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="group-bd grid"></div>
+  `;
+  const hd = wrap.querySelector('.group-hd');
+  hd.addEventListener('click', () => {
+    hd.classList.toggle('collapsed');
+    wrap.querySelector('.toggle-icon').textContent = hd.classList.contains('collapsed') ? '▶' : '▼';
+  });
+  return wrap;
+}
+
+// ── 拖放：左侧小区 ──
+const dz = document.getElementById('dz');
+const fi = document.getElementById('file-input');
+dz.addEventListener('click', () => fi.click());
+dz.addEventListener('dragover',  e => { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+dz.addEventListener('drop', async e => { e.preventDefault(); dz.classList.remove('over'); await handleDrop(e); });
+fi.addEventListener('change', () => handleFiles([...fi.files]));
+
+// ── 拖放：右侧大区 ──
+const mainArea = document.getElementById('main-area');
+const overlay  = document.getElementById('main-overlay');
+let dragCounter = 0; // 防止子元素触发 dragleave
+
+mainArea.addEventListener('dragenter', e => {
+  e.preventDefault();
+  dragCounter++;
+  overlay.classList.add('show');
+});
+mainArea.addEventListener('dragleave', () => {
+  dragCounter--;
+  if (dragCounter <= 0) { dragCounter = 0; overlay.classList.remove('show'); }
+});
+mainArea.addEventListener('dragover', e => e.preventDefault());
+mainArea.addEventListener('drop', async e => {
+  e.preventDefault();
+  dragCounter = 0;
+  overlay.classList.remove('show');
+  await handleDrop(e);
+});
+
+async function handleDrop(e) {
+  const items = [...e.dataTransfer.items];
+  const files = [];
+  for (const item of items) {
+    if (item.kind !== 'file') continue;
+    const entry = item.webkitGetAsEntry ? item.webkitGetAsEntry() : null;
+    if (entry && entry.isDirectory) {
+      await readDir(entry, files);
+    } else {
+      const f = item.getAsFile();
+      if (f) files.push(f);
+    }
+  }
+  await handleFiles(files);
+}
+
+async function readDir(entry, arr) {
+  const reader = entry.createReader();
+  await new Promise(res => {
+    function doRead() {
+      reader.readEntries(async entries => {
+        if (!entries.length) { res(); return; }
+        for (const e of entries) {
+          if (e.isDirectory) await readDir(e, arr);
+          else await new Promise(r => e.file(f => { arr.push(f); r(); }));
+        }
+        doRead();
+      });
+    }
+    doRead();
+  });
+}
+
+async function handleFiles(files) {
+  const pngs = [];
+  const imgExts = ['.png', '.jpg', '.jpeg'];
+  for (const f of files) {
+    const n = f.name.toLowerCase();
+    if (imgExts.some(e => n.endsWith(e))) {
+      pngs.push(f);
+    } else if (n.endsWith('.zip')) {
+      // ZIP 直接当文件发给服务端，服务端处理时解压
+      pngs.push(f); // 暂存，handleFiles 里统一处理
+    }
+  }
+  // 分离 zip 和图片
+  const imgFiles = pngs.filter(f => !f.name.toLowerCase().endsWith('.zip'));
+  const zipFiles = pngs.filter(f =>  f.name.toLowerCase().endsWith('.zip'));
+
+  // ZIP 解压：发到服务端 /unzip，返回文件名列表+base64
+  for (const zf of zipFiles) {
+    const extracted = await serverUnzip(zf);
+    imgFiles.push(...extracted);
+  }
+
+  if (!imgFiles.length) { tip('tip-a','e','❌ 未找到图片文件'); return; }
+
+  // 重置
+  Object.values(beforeURLs).forEach(u => URL.revokeObjectURL(u));
+  Object.values(afterURLs).forEach(u => URL.revokeObjectURL(u));
+  pngFiles = {}; beforeURLs = {}; afterURLs = {}; afterB64 = {}; adjDelta = {}; hasResult = false;
+
+  imgFiles.forEach(f => {
+    pngFiles[f.name] = f;
+    beforeURLs[f.name] = URL.createObjectURL(f);
+  });
+
+  document.getElementById('fc').textContent = imgFiles.length;
+  document.getElementById('badge').style.display = 'inline-flex';
+  document.getElementById('btn-analyze').disabled = false;
+  document.getElementById('btn-preview').disabled = false;
+  document.getElementById('btn-proc').disabled = false;
+  document.getElementById('btn-dl').disabled = true;
+  document.getElementById('btn-reset').style.display = 'none';
+  document.getElementById('empty').style.display = 'none';
+  tip('tip-a','',''); tip('tip-p','','');
+
+  renderBefore();
+  switchTab('before');
+}
+
+// ZIP 解压：上传给服务端，拿回图片 File 对象
+async function serverUnzip(zipFile) {
+  try {
+    const fd = new FormData();
+    fd.append('zip', zipFile, zipFile.name);
+    const res = await fetch(API+'/unzip', {method:'POST', body:fd});
+    if (!res.ok) return [];
+    const d = await res.json();
+    // d.files = [{name, b64}, ...]
+    return (d.files||[]).map(({name, b64}) => {
+      const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+      const blob = new Blob([bytes], {type:'image/png'});
+      return new File([blob], name, {type:'image/png'});
+    });
+  } catch { return []; }
+}
+
+// ── 渲染原图 ──
+function renderBefore() {
+  const g = document.getElementById('g-before');
+  g.innerHTML = '';
+  
+  const names = getSortedNames(Object.keys(beforeURLs));
+  for (let i = 0; i < names.length; i += 100) {
+    const chunk = names.slice(i, i + 100);
+    const group = createGroupWrap(`第 ${i + 1} - ${i + chunk.length} 张`, chunk.length);
+    const bd = group.querySelector('.group-bd');
+    chunk.forEach(name => {
+      const url = beforeURLs[name];
+      const c = document.createElement('div');
+      c.className = 'cell';
+      c.innerHTML = `<img src="${url}" loading="lazy"><div class="fn" title="${name}">${shortName(name)}</div>`;
+      bd.appendChild(c);
+    });
+    g.appendChild(group);
+  }
+}
+
+// ── 渲染处理后（含微调按钮）──
+function renderAfter() {
+  const g = document.getElementById('g-after');
+  g.innerHTML = '';
+  const names = getSortedNames(Object.keys(afterURLs));
+  if (!names.length) return;
+
+  for (let i = 0; i < names.length; i += 100) {
+    const chunk = names.slice(i, i + 100);
+    const group = createGroupWrap(`第 ${i + 1} - ${i + chunk.length} 张`, chunk.length);
+    const bd = group.querySelector('.group-bd');
+
+    chunk.forEach(name => {
+      const url = afterURLs[name];
+      const d = adjDelta[name] || {dt:0, ds:0};
+      const c = document.createElement('div');
+      c.className = 'acell';
+      c.dataset.name = name;
+      c.innerHTML = `
+        <div class="acell-inner">
+          <button class="adj-h adj-up"   data-name="${name}" data-type="s" data-dir="1">放大</button>
+          <div class="acell-mid">
+            <button class="adj-v adj-left"  data-name="${name}" data-type="t" data-dir="-1">变细</button>
+            <div class="acell-center">
+              <img src="${url}" loading="lazy" id="img-${CSS.escape(name)}">
+              <div class="info-row" title="${name}">${shortName(name)}<span class="badge-txt" id="adj-badge-${CSS.escape(name)}">${adjBadgeText(d) !== '未调整' ? ' ' + adjBadgeText(d) : ''}</span></div>
+            </div>
+            <button class="adj-v adj-right" data-name="${name}" data-type="t" data-dir="1">变粗</button>
+          </div>
+          <button class="adj-h adj-down" data-name="${name}" data-type="s" data-dir="-1">缩小</button>
+        </div>
+      `;
+      bd.appendChild(c);
+    });
+
+    // 绑定调节按钮点击
+    group.querySelectorAll('.adj-h, .adj-v').forEach(btn => {
+      btn.addEventListener('click', onZoneClick);
+    });
+    g.appendChild(group);
+  }
+}
+
+function adjBadgeText(d) {
+  const parts = [];
+  if (d.dt !== 0) parts.push(`粗${d.dt>0?'+':''}${d.dt.toFixed(1)}`);
+  if (d.ds !== 0) parts.push(`边${d.ds>0?'+':''}${d.ds}`);
+  return parts.length ? parts.join(' ') : '未调整';
+}
+
+// ── 热区点击（图片上的透明区域）──
+async function onZoneClick(e) {
+  e.stopPropagation();
+  const btn = e.currentTarget;
+  const name = btn.dataset.name;
+  const type = btn.dataset.type;
+  const dir  = parseInt(btn.dataset.dir);
+
+  if (!adjDelta[name]) adjDelta[name] = {dt:0, ds:0};
+  if (type === 't') adjDelta[name].dt = +(adjDelta[name].dt + dir * 0.3).toFixed(1);
+  else              adjDelta[name].ds = adjDelta[name].ds + dir * 5;
+
+  // 更新底部信息行里的调整偏移量
+  const badgeEl = document.getElementById(`adj-badge-${CSS.escape(name)}`);
+  if (badgeEl) {
+    const txt = adjBadgeText(adjDelta[name]);
+    badgeEl.textContent = txt !== '未调整' ? ' ' + txt : '';
+  }
+
+  // 发请求重算这单张
+  await reprocessSingle(name);
+}
+
+async function reprocessSingle(name) {
+  // 用「/adjust」接口：在已处理图上做快速 erode/dilate，< 100ms
+  const processedB64 = afterB64[name];  // 全局处理后的原始 base64
+  if (!processedB64) return;
+
+  const d = adjDelta[name] || {dt:0, ds:0};
+
+  try {
+    // 把已处理图作为 blob 传给 /adjust
+    const bytes0 = Uint8Array.from(atob(processedB64), c => c.charCodeAt(0));
+    const blob0  = new Blob([bytes0], {type:'image/png'});
+    const file0  = new File([blob0], name, {type:'image/png'});
+
+    const fd = new FormData();
+    fd.append('f0', file0, name);
+    fd.append('delta_t', d.dt.toString());
+    fd.append('delta_s', d.ds.toString());
+
+    const res  = await fetch(API+'/adjust', {method:'POST', body:fd});
+    const json = await res.json();
+    if (json.error || !json.results) return;
+
+    const b64 = Object.values(json.results)[0];
+    if (!b64) return;
+
+    // 更新展示 URL
+    if (afterURLs[name]) URL.revokeObjectURL(afterURLs[name]);
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const blob  = new Blob([bytes], {type:'image/png'});
+    afterURLs[name] = URL.createObjectURL(blob);
+
+    // 立即刷新图片
+    const imgEl = document.getElementById(`img-${CSS.escape(name)}`);
+    if (imgEl) imgEl.src = afterURLs[name];
+
+    // 同步对比图
+    updateCompareCell(name);
+
+  } catch(err) { console.error('单字微调失败', name, err); }
+}
+
+function updateCompareCell(name) {
+  const g = document.getElementById('g-cmp');
+  const cell = g.querySelector(`[data-name="${name}"]`);
+  if (!cell) return;
+  const imgs = cell.querySelectorAll('img');
+  if (imgs.length >= 2) {
+    imgs[1].src = afterURLs[name];
+  } else {
+    // 如果之前是待处理的 div，把它替换成 img
+    const div = cell.querySelector('.imgs div');
+    if (div) {
+      const newImg = document.createElement('img');
+      newImg.src = afterURLs[name];
+      newImg.title = "处理后";
+      newImg.loading = "lazy";
+      div.replaceWith(newImg);
+    }
+  }
+}
+
+// ── 渲染对比 ──
+function renderCompare() {
+  const g = document.getElementById('g-cmp');
+  g.innerHTML = '';
+  // 如果是预览状态（afterURLs很少，但beforeURLs很多），只显示处理过的图
+  const isPreview = Object.keys(afterURLs).length <= 9 && Object.keys(beforeURLs).length > 9;
+  const names = isPreview ? Object.keys(afterURLs) : Object.keys(beforeURLs);
+  if (!names.length) return;
+
+  for (let i = 0; i < names.length; i += 100) {
+    const chunk = names.slice(i, i + 100);
+    const group = createGroupWrap(`第 ${i + 1} - ${i + chunk.length} 张`, chunk.length);
+    const bd = group.querySelector('.group-bd');
+    
+    chunk.forEach(name => {
+      const bUrl = beforeURLs[name];
+      const aUrl = afterURLs[name];
+      if (!bUrl) return;
+      const c = document.createElement('div');
+      c.className = 'compare-cell';
+      c.dataset.name = name;
+      const aImg = aUrl
+        ? `<img src="${aUrl}" loading="lazy" title="处理后">`
+        : `<div style="width:56px;height:56px;background:#f5f5f7;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#aaa">待处理</div>`;
+      c.innerHTML = `
+        <div class="imgs"><img src="${bUrl}" loading="lazy" title="原图">${aImg}</div>
+        <div class="lbs"><span>原图</span><span>处理后</span></div>
+        <div class="fn" title="${name}">${shortName(name)}</div>`;
+      bd.appendChild(c);
+    });
+    g.appendChild(group);
+  }
+}
+
+// ── 参数绑定（防抖 + 序号防竞态）──
+function bindP(slId, nId, lvId, dec) {
+  const sl = document.getElementById(slId);
+  const n  = document.getElementById(nId);
+  const lv = document.getElementById(lvId);
+  function set(v) {
+    sl.value = v; n.value = v;
+    lv.textContent = parseFloat(v).toFixed(dec);
+    if (hasResult) scheduleProcess();
+  }
+  sl.addEventListener('input',  () => set(sl.value));
+  n.addEventListener('change',  () => set(n.value));
+}
+bindP('sl-t','n-t','lv-t',2);
+bindP('sl-m','n-m','lv-m',0);
+// 墨水量已隐藏，无需绑定 UI
+// 位置偏移变化也触发预览刷新
+['n-ox','n-oy'].forEach(id => {
+  document.getElementById(id).addEventListener('change', () => { if (hasResult) scheduleProcess(); });
+});
+// 开关变化触发预览刷新
+['chk-t','chk-m'].forEach(id => {
+  document.getElementById(id).addEventListener('change', () => { if (hasResult) scheduleProcess(); });
+});
+
+function getParams() {
+  return {
+    t:      parseFloat(document.getElementById('n-t').value),
+    ink:    parseFloat(document.getElementById('n-i').value),
+    max:    parseFloat(document.getElementById('n-m').value),
+    useT:   document.getElementById('chk-t').checked,
+    useM:   document.getElementById('chk-m').checked,
+    ox:     parseInt(document.getElementById('n-ox').value) || 0,
+    oy:     parseInt(document.getElementById('n-oy').value) || 0,
+  };
+}
+
+function scheduleProcess() {
+  clearTimeout(debTimer);
+  // 参数变化只触发预览重跑（9张），不触发全量处理
+  if (hasResult) debTimer = setTimeout(() => doPreview(true), 900);
+}
+
+// ── 分析 ──
+document.getElementById('btn-analyze').addEventListener('click', async () => {
+  const btn = document.getElementById('btn-analyze');
+  btn.disabled = true; btn.textContent = '⏳ 分析中...';
+  tip('tip-a','i','正在分析...');
+  try {
+    const fd = new FormData();
+    let i = 0;
+    for (const [name, f] of Object.entries(pngFiles)) fd.append(`f${i++}`, f, name);
+    const res = await fetch(API+'/analyze',{method:'POST',body:fd});
+    const d   = await res.json();
+    if (d.error) throw new Error(d.error);
+
+    const vals = [d.target_t.toFixed(2), Math.round(d.target_ink), Math.round(d.target_max)];
+    const decs = [2, 0, 0];
+    // 更新粗细
+    document.getElementById('sl-t').value = vals[0];
+    document.getElementById('n-t').value  = vals[0];
+    document.getElementById('lv-t').textContent = parseFloat(vals[0]).toFixed(2);
+    // 更新墨水量（hidden）
+    document.getElementById('n-i').value = vals[1];
+    // 更新大小
+    document.getElementById('sl-m').value = vals[2];
+    document.getElementById('n-m').value  = vals[2];
+    document.getElementById('lv-m').textContent = parseFloat(vals[2]).toFixed(0);
+    tip('tip-a','s',`✅ ${d.count} 张 · 均值粗细 ${d.target_t.toFixed(2)}px · std ${d.target_t_std.toFixed(2)}`);
+  } catch(err) {
+    tip('tip-a','e','❌ '+err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '🔍 自动分析均值填入';
+  }
+});
+
+// ── 预览 9 张小样 ──
+document.getElementById('btn-preview').addEventListener('click', () => {
+  clearTimeout(debTimer);
+  doPreview(false);
+});
+
+async function doPreview(isLive) {
+  const btn = document.getElementById('btn-preview');
+  btn.disabled = true;
+  tip('tip-p','i', '⏳ 正在处理 9 张小样...');
+  try {
+    const {t, ink, max, useT, useM, ox, oy} = getParams();
+    const names = Object.keys(pngFiles);
+    // 随机抽 9 张（或全部，如果不足 9 张）
+    const picked = names.length <= 9 ? names :
+      [...names].sort(() => Math.random() - 0.5).slice(0, 9);
+    const fd = new FormData();
+    picked.forEach((name, i) => fd.append(`f${i}`, pngFiles[name], name));
+    fd.append('target_t',   t);
+    fd.append('target_ink', ink);
+    fd.append('target_max', max);
+    fd.append('use_t',  useT ? '1' : '0');
+    fd.append('use_m',  useM ? '1' : '0');
+    fd.append('offset_x', ox);
+    fd.append('offset_y', oy);
+    const res = await fetch(API+'/preview', {method:'POST', body:fd});
+    const d = await res.json();
+    if (d.error) throw new Error(d.error);
+    // 显示预览结果
+    Object.values(afterURLs).forEach(u => URL.revokeObjectURL(u));
+    afterURLs = {}; afterB64 = d.results || {}; adjDelta = {};
+    for (const [fname, b64] of Object.entries(afterB64)) {
+      const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+      afterURLs[fname] = URL.createObjectURL(new Blob([bytes], {type:'image/png'}));
+    }
+    hasResult = true;
+    renderAfter();
+    renderCompare();
+    switchTab('after');
+    tip('tip-p','s', `✅ 小样预览完成（${Object.keys(afterURLs).length} 张）· 效果满意后点「全量处理」`);
+  } catch(err) {
+    tip('tip-p','e','❌ '+err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function loadAllResults(jobId, total, mySeq) {
+  Object.values(afterURLs).forEach(u => URL.revokeObjectURL(u));
+  afterURLs = {};
+  afterB64 = {};
+  adjDelta = {};
+
+  const pt = document.getElementById('pt');
+  const pf = document.getElementById('pf');
+  let offset = 0;
+  const limit = 120;
+
+  while (offset < total) {
+    if (mySeq !== reqSeq) return;
+    const res = await fetch(API+`/results?job=${jobId}&offset=${offset}&limit=${limit}`);
+    const d = await res.json();
+    if (d.error) throw new Error(d.error);
+
+    for (const item of d.items || []) {
+      const bytes = Uint8Array.from(atob(item.b64), c => c.charCodeAt(0));
+      const blob = new Blob([bytes], {type:'image/png'});
+      afterURLs[item.name] = URL.createObjectURL(blob);
+      afterB64[item.name] = item.b64;
+    }
+
+    offset += d.count || 0;
+    const pct = total > 0 ? Math.round(100 * offset / total) : 100;
+    pf.style.width = pct + '%';
+    pt.textContent = `加载结果 ${offset}/${total}`;
+    tip('tip-p','i', `⏳ 正在加载结果 ${offset}/${total}...`);
+
+    renderAfter();
+    renderCompare();
+    await new Promise(r => setTimeout(r, 0));
+
+    if (!d.has_more) break;
+  }
+}
+
+// ── 全量处理 ──
+document.getElementById('btn-proc').addEventListener('click', () => {
+  clearTimeout(debTimer);
+  doProcess(false);
+});
+
+async function doProcess(isLive) {
+  const mySeq = ++reqSeq;
+
+  const btn = document.getElementById('btn-proc');
+  btn.disabled = true;
+  const pw = document.getElementById('pw');
+  const pf = document.getElementById('pf');
+  const pt = document.getElementById('pt');
+  pw.style.display = 'block';
+  tip('tip-p','i', isLive ? '🔄 参数已变更，重新处理中...' : '⏳ 上传中，请稍候...');
+  pf.style.width = '3%'; pt.textContent = '上传中...';
+
+  const {t, ink, max, useT, useM, ox, oy} = getParams();
+
+  try {
+    const fd = new FormData();
+    let i = 0;
+    for (const [name, f] of Object.entries(pngFiles)) fd.append(`f${i++}`, f, name);
+    fd.append('target_t',   t);
+    fd.append('target_ink', ink);
+    fd.append('target_max', max);
+    fd.append('use_t',  useT ? '1' : '0');
+    fd.append('use_m',  useM ? '1' : '0');
+    fd.append('offset_x', ox);
+    fd.append('offset_y', oy);
+
+    // 提交任务
+    const res = await fetch(API+'/process',{method:'POST',body:fd});
+    if (mySeq !== reqSeq) { btn.disabled = false; pw.style.display='none'; return; }
+    const d = await res.json();
+    if (d.error) throw new Error(d.error);
+
+    const jobId = d.job;
+    const total = d.total;
+    tip('tip-p','i', `⏳ 处理中，共 ${total} 张...`);
+
+    // 轮询进度
+    await new Promise((resolve, reject) => {
+      const poll = setInterval(async () => {
+        if (mySeq !== reqSeq) { clearInterval(poll); resolve(); return; }
+        try {
+          const pr = await fetch(API+`/progress?job=${jobId}`);
+          const pd = await pr.json();
+          if (pd.status === 'error') {
+            clearInterval(poll);
+            reject(new Error(pd.error_msg || '处理失败'));
+            return;
+          }
+          const done = pd.done || 0;
+          const pct = total > 0 ? Math.round(5 + (done / total) * 90) : 5;
+          pf.style.width = pct + '%';
+          pt.textContent = `处理中 ${done}/${total}`;
+          tip('tip-p','i', `⏳ 处理中 ${done}/${total}...`);
+          if (pd.status === 'done') {
+            clearInterval(poll);
+            resolve(pd);
+          }
+        } catch(e) {
+          // 网络抖动忽略
+        }
+      }, 1000);
+    });
+
+    if (mySeq !== reqSeq) { btn.disabled = false; pw.style.display='none'; return; }
+
+    pf.style.width = '100%'; pt.textContent = '处理完成，加载结果中...';
+    hasResult = true;
+    adjDelta = {};
+
+    document.getElementById('btn-dl').disabled = false;
+    document.getElementById('btn-dl').dataset.job = jobId;
+    document.getElementById('btn-reset').style.display = 'block';
+
+    await loadAllResults(jobId, total, mySeq);
+    if (mySeq !== reqSeq) { btn.disabled = false; pw.style.display='none'; return; }
+    switchTab('after');
+    tip('tip-p','s', `✅ 全量结果已加载，共 ${Object.keys(afterURLs).length} 张`);
+
+  } catch(err) {
+    if (mySeq === reqSeq) tip('tip-p','e','❌ '+err.message);
+  } finally {
+    if (mySeq === reqSeq) {
+      btn.disabled = false;
+      setTimeout(()=>{ pw.style.display='none'; },2000);
+    }
+  }
+}
+
+// ── 下载 ──
+document.getElementById('btn-dl').addEventListener('click', async () => {
+  const jobId = document.getElementById('btn-dl').dataset.job || '';
+  const url = jobId ? API+'/download?job='+jobId : API+'/download';
+  const res = await fetch(url);
+  if (!res.ok) { tip('tip-p','e','❌ 下载失败'); return; }
+  const blob = await res.blob();
+  const blobUrl = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = blobUrl; a.download = 'normalized.zip'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(blobUrl),3000);
+});
+
+document.getElementById('btn-reset').addEventListener('click', () => location.reload());
+</script>
+</body>
+</html>
